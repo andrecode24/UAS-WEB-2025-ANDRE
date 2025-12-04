@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Flights - FlightBook</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-navy: #0F4C81;
+            --primary-blue: #1E88E5;
+            --accent-orange: #FF6B35;
+            --bg-light: #F5F7FA;
+            --text-dark: #2C3E50;
+            --text-muted: #6C757D;
+            --success-green: #10B981;
+            --border-color: #E5E7EB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+        }
+
+        .logo i {
+            color: var(--primary-blue);
+        }
+
+        /* Main Container */
+        .search-section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        /* Card */
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            padding: 2rem;
+        }
+
+        /* Form Elements */
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+        }
+
+        .form-control.is-valid {
+            border-color: var(--success-green);
+            background-image: none;
+        }
+
+        .form-control.is-invalid {
+            border-color: #EF4444;
+            background-image: none;
+        }
+
+        /* Autocomplete */
+        .input-wrapper {
+            position: relative;
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .autocomplete-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #F0F9FF;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item i {
+            color: var(--primary-blue);
+        }
+
+        .helper-text {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.375rem;
+        }
+
+        /* Radio Buttons */
+        .form-check-input:checked {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+
+        .form-check-label {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* Submit Button */
+        .btn-search {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-search:hover {
+            background-color: #E85A28;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-search:active {
+            transform: translateY(0);
+        }
+
+        /* Input Icons */
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .has-icon .form-control {
+            padding-left: 2.75rem;
+        }
+
+        /* Alert */
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+
+        .alert-danger {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .search-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="bi bi-airplane-fill"></i> FlightBook
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="search-section">
+            <h1 class="page-title">Find Your Next Flight</h1>
+            <p class="page-subtitle">Search and compare flights from multiple airlines</p>
+
+            <div class="search-card">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" id="searchForm">
+                    {% csrf_token %}
+
+                    <!-- Trip Type -->
+                    <div class="mb-4">
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="trip_type"
+                                       id="one_way" value="one_way" checked>
+                                <label class="form-check-label" for="one_way">
+                                    <i class="bi bi-arrow-right"></i> One Way
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="trip_type"
+                                       id="round_trip" value="round_trip">
+                                <label class="form-check-label" for="round_trip">
+                                    <i class="bi bi-arrow-left-right"></i> Round Trip
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Departure City -->
+                        <div class="col-md-6">
+                            <label for="departure_city" class="form-label">
+                                <i class="bi bi-geo-alt-fill text-primary"></i> From
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control" id="departure_city"
+                                       placeholder="City or airport code (e.g., LON, NYC)" required>
+                                <input type="hidden" name="origin_location_code" id="origin_location_code" required>
+                                <div class="autocomplete-dropdown" id="departure_dropdown"></div>
+                            </div>
+                            <div class="helper-text">Enter city name or 3-letter airport code</div>
+                        </div>
+
+                        <!-- Arrival City -->
+                        <div class="col-md-6">
+                            <label for="arrival_city" class="form-label">
+                                <i class="bi bi-geo-fill text-primary"></i> To
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control" id="arrival_city"
+                                       placeholder="City or airport code (e.g., MAD, DEL)" required>
+                                <input type="hidden" name="destination_location_code" id="destination_location_code" required>
+                                <div class="autocomplete-dropdown" id="arrival_dropdown"></div>
+                            </div>
+                            <div class="helper-text">Enter city name or 3-letter airport code</div>
+                        </div>
+
+                        <!-- Departure Date -->
+                        <div class="col-md-6">
+                            <label for="departure_date" class="form-label">
+                                <i class="bi bi-calendar-event"></i> Departure Date
+                            </label>
+                            <input type="date" class="form-control" name="departure_date"
+                                   id="departure_date" required>
+                        </div>
+
+                        <!-- Return Date -->
+                        <div class="col-md-6" id="return_date_wrapper" style="display: none;">
+                            <label for="return_date" class="form-label">
+                                <i class="bi bi-calendar-event"></i> Return Date
+                            </label>
+                            <input type="date" class="form-control" name="return_date" id="return_date">
+                        </div>
+                    </div>
+
+                    <!-- Search Button -->
+                    <div class="mt-4">
+                        <button type="submit" class="btn-search">
+                            <i class="bi bi-search"></i> Search Flights
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('departure_date').setAttribute('min', today);
+        document.getElementById('return_date').setAttribute('min', today);
+
+        // Show/hide return date based on trip type
+        document.querySelectorAll('input[name="trip_type"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const returnDateWrapper = document.getElementById('return_date_wrapper');
+                const returnDateInput = document.getElementById('return_date');
+
+                if (this.value === 'round_trip') {
+                    returnDateWrapper.style.display = 'block';
+                    returnDateInput.setAttribute('required', 'required');
+                } else {
+                    returnDateWrapper.style.display = 'none';
+                    returnDateInput.removeAttribute('required');
+                }
+            });
+        });
+
+        // Autocomplete functionality
+        let searchTimeout;
+        let currentFetchController = null;
+
+        function setupAutocomplete(inputId, dropdownId, hiddenInputId) {
+            const input = document.getElementById(inputId);
+            const dropdown = document.getElementById(dropdownId);
+            const hiddenInput = document.getElementById(hiddenInputId);
+
+            input.addEventListener('input', function() {
+                const cursorPos = this.selectionStart;
+                this.value = this.value.toUpperCase();
+                this.setSelectionRange(cursorPos, cursorPos);
+
+                const query = this.value.trim();
+                hiddenInput.value = '';
+
+                if (query.length < 2) {
+                    dropdown.style.display = 'none';
+                    input.classList.remove('is-valid', 'is-invalid');
+                    return;
+                }
+
+                if (query.length === 3) {
+                    hiddenInput.value = query;
+                    input.classList.remove('is-invalid');
+                    input.classList.add('is-valid');
+                }
+
+                clearTimeout(searchTimeout);
+
+                if (currentFetchController) {
+                    currentFetchController.abort();
+                }
+
+                searchTimeout = setTimeout(() => {
+                    currentFetchController = new AbortController();
+
+                    fetch(`/api/locations/?q=${encodeURIComponent(query)}`, {
+                        signal: currentFetchController.signal
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.results && data.results.length > 0) {
+                                dropdown.innerHTML = '';
+
+                                data.results.forEach(location => {
+                                    const item = document.createElement('div');
+                                    item.className = 'autocomplete-item';
+                                    item.innerHTML = `<i class="bi bi-airplane"></i> ${location.label}`;
+                                    item.dataset.value = location.value;
+
+                                    item.addEventListener('click', function() {
+                                        input.value = location.label;
+                                        hiddenInput.value = location.value;
+                                        dropdown.style.display = 'none';
+                                        input.classList.remove('is-invalid');
+                                        input.classList.add('is-valid');
+                                    });
+
+                                    dropdown.appendChild(item);
+                                });
+
+                                dropdown.style.display = 'block';
+
+                                if (data.results.length === 1) {
+                                    const location = data.results[0];
+                                    hiddenInput.value = location.value;
+                                    input.classList.remove('is-invalid');
+                                    input.classList.add('is-valid');
+                                }
+                            } else {
+                                dropdown.style.display = 'none';
+                                if (query.length === 3) {
+                                    hiddenInput.value = query;
+                                }
+                            }
+                        })
+                        .catch(error => {
+                            if (error.name !== 'AbortError') {
+                                console.error('Error:', error);
+                            }
+                            dropdown.style.display = 'none';
+                        });
+                }, 300);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+
+            input.addEventListener('blur', function() {
+                setTimeout(() => {
+                    if (hiddenInput.value) {
+                        input.classList.remove('is-invalid');
+                        input.classList.add('is-valid');
+                    }
+                }, 200);
+            });
+        }
+
+        setupAutocomplete('departure_city', 'departure_dropdown', 'origin_location_code');
+        setupAutocomplete('arrival_city', 'arrival_dropdown', 'destination_location_code');
+
+        // Form validation
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            const originInput = document.getElementById('departure_city');
+            const destInput = document.getElementById('arrival_city');
+            const originCode = document.getElementById('origin_location_code').value.trim();
+            const destCode = document.getElementById('destination_location_code').value.trim();
+
+            let isValid = true;
+
+            if (!originCode || originCode.length !== 3) {
+                e.preventDefault();
+                originInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                originInput.classList.remove('is-invalid');
+                originInput.classList.add('is-valid');
+            }
+
+            if (!destCode || destCode.length !== 3) {
+                e.preventDefault();
+                destInput.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                destInput.classList.remove('is-invalid');
+                destInput.classList.add('is-valid');
+            }
+
+            if (!isValid) {
+                alert('Please enter valid airport codes (3 letters) for both cities');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>

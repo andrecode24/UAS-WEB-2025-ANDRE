@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Booking - FlightBook</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-navy: #0F4C81;
+            --primary-blue: #1E88E5;
+            --accent-orange: #FF6B35;
+            --bg-light: #F5F7FA;
+            --text-dark: #2C3E50;
+            --text-muted: #6C757D;
+            --success-green: #10B981;
+            --border-color: #E5E7EB;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+        }
+
+        .logo i {
+            color: var(--primary-blue);
+        }
+
+        .booking-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 2rem;
+        }
+
+        /* Flight Summary Card */
+        .flight-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .summary-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flight-route-display {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .route-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .route-airports {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .price-display {
+            background: #FFF7ED;
+            border: 2px solid var(--accent-orange);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .price-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .price-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+        }
+
+        /* Passenger Form */
+        .passenger-form {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .form-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-label .required {
+            color: #EF4444;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+        }
+
+        .form-text {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .btn-back {
+            background: white;
+            color: var(--primary-navy);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-back:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .btn-confirm {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-confirm:hover {
+            background-color: #E85A28;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .alert {
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="bi bi-airplane-fill"></i> FlightBook
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="booking-container">
+            <a href="{% url 'core:flight_results' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Results
+            </a>
+
+            <h1 class="page-title">
+                <i class="bi bi-ticket-detailed"></i> Complete Your Booking
+            </h1>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Flight Summary -->
+            <div class="flight-summary">
+                <div class="summary-header">
+                    <i class="bi bi-airplane"></i> Flight Details
+                </div>
+
+                <div class="flight-route-display">
+                    <div class="route-info">
+                        <div class="route-airports">
+                            {{ flight_info.origin }} → {{ flight_info.destination }}
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Airline</span>
+                            <span class="info-value">{{ flight_info.airline }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Flight Number</span>
+                            <span class="info-value">{{ flight_info.carrier_code }} {{ flight_info.flight_number }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Departure</span>
+                            <span class="info-value">{{ flight_info.departure_time|slice:":10" }} at {{ flight_info.departure_time|slice:"11:16" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Arrival</span>
+                            <span class="info-value">{{ flight_info.arrival_time|slice:":10" }} at {{ flight_info.arrival_time|slice:"11:16" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="price-display">
+                    <div class="price-label">Total Price</div>
+                    <div class="price-value">{{ flight_info.currency }} {{ flight_info.total_price }}</div>
+                </div>
+            </div>
+
+            <!-- Passenger Form -->
+            <div class="passenger-form">
+                <div class="form-section-title">
+                    <i class="bi bi-person-fill"></i> Passenger Information
+                </div>
+
+                <form method="post" id="bookingForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">
+                                First Name <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="first_name"
+                                   name="first_name" placeholder="John" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">
+                                Last Name <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="last_name"
+                                   name="last_name" placeholder="Doe" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="passport_number" class="form-label">
+                                Passport Number <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="passport_number"
+                                   name="passport_number" placeholder="A12345678" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="date_of_birth" class="form-label">
+                                Date of Birth <span class="required">*</span>
+                            </label>
+                            <input type="date" class="form-control" id="date_of_birth"
+                                   name="date_of_birth" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="nationality" class="form-label">
+                                Nationality <span class="required">*</span>
+                            </label>
+                            <select class="form-select" id="nationality" name="nationality" required>
+                                <option value="">Select Country</option>
+                                <option value="ID" selected>Indonesia</option>
+                                <option value="US">United States</option>
+                                <option value="GB">United Kingdom</option>
+                                <option value="SG">Singapore</option>
+                                <option value="MY">Malaysia</option>
+                                <option value="TH">Thailand</option>
+                                <option value="PH">Philippines</option>
+                                <option value="VN">Vietnam</option>
+                                <option value="IN">India</option>
+                                <option value="AU">Australia</option>
+                                <option value="JP">Japan</option>
+                                <option value="KR">South Korea</option>
+                                <option value="CN">China</option>
+                                <option value="FR">France</option>
+                                <option value="DE">Germany</option>
+                                <option value="ES">Spain</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email"
+                                   name="email" placeholder="john.doe@example.com">
+                            <div class="form-text">For booking confirmation</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone"
+                                   name="phone" placeholder="+62812345678">
+                            <div class="form-text">For booking updates</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            I agree to the terms and conditions <span class="required">*</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-confirm">
+                        <i class="bi bi-check-circle"></i> Confirm Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set max date for DOB to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date_of_birth').setAttribute('max', today);
+
+        // Auto-uppercase passport
+        document.getElementById('passport_number').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+
+        // Form validation
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            const termsChecked = document.getElementById('terms').checked;
+            if (!termsChecked) {
+                e.preventDefault();
+                alert('Please accept the terms and conditions.');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
